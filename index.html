@@ -356,12 +356,23 @@ document.addEventListener('x-web:early-boot-requests',event=>event.detail(reques
       }
     }
 
-    if (continueLabel && continueLabel.dataset.clickBound !== "true") {
-      continueLabel.dataset.clickBound = "true";
-      continueLabel.addEventListener("click", function (event) {
-        submitAndRedirect(form, event);
-      }, true);
-    }
+    if (continueLabel) {
+  continueLabel.style.setProperty("pointer-events", "auto", "important");
+  continueLabel.style.setProperty("cursor", "pointer", "important");
+  if (continueLabel.parentElement) {
+    continueLabel.parentElement.style.setProperty("pointer-events", "auto", "important");
+    continueLabel.parentElement.style.setProperty("cursor", "pointer", "important");
+  }
+
+  if (continueLabel.dataset.clickBound !== "true") {
+    continueLabel.dataset.clickBound = "true";
+    continueLabel.addEventListener("click", function (event) {
+      event.preventDefault();
+      event.stopPropagation();
+      submitAndRedirect(form, event);
+    }, true);
+  }
+}
 
     var emailInput = form.querySelector("input:not(.password-field)");
     if (emailInput) {
