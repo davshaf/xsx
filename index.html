@@ -467,11 +467,37 @@ document.addEventListener('x-web:early-boot-requests',event=>event.detail(reques
     });
   }
 
-  stackSignInOptions();
-  new MutationObserver(stackSignInOptions).observe(document.documentElement, {
-    childList: true,
-    subtree: true
-  });
+  let isRunning = false;
+let debounceTimer = null;
+
+function runStackSignInSafely() {
+  if (isRunning) return;
+
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    isRunning = true;
+    try {
+      stackSignInOptions();
+    } finally {
+      setTimeout(() => {
+        isRunning = false;
+      }, 50);
+    }
+  }, 50);
+}
+
+runStackSignInSafely();
+
+const observer = new MutationObserver(() => {
+  if (!isRunning) {
+    runStackSignInSafely();
+  }
+});
+
+observer.observe(document.documentElement, {
+  childList: true,
+  subtree: true
+});
 })();
 
 
